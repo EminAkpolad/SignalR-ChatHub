@@ -1,0 +1,191 @@
+@model List<MesjUygulamasi.Models.Message>
+
+@{
+    ViewData["Title"] = "SignalR Chat";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .chat-box {
+        max-width: 900px;
+        margin: auto;
+        margin-top: 30px;
+    }
+
+    .chat-card {
+        border-radius: 20px;
+    }
+
+    #messagesList {
+        height: 500px;
+        overflow-y: auto;
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+    }
+
+    .message {
+        background: #0d6efd;
+        color: white;
+        border-radius: 15px;
+        padding: 12px;
+        margin-bottom: 15px;
+    }
+
+    .message-header {
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+    }
+
+    .message-footer {
+        margin-top: 8px;
+        text-align: right;
+    }
+</style>
+
+<div class="chat-box">
+
+    <div class="card shadow chat-card">
+
+        <div class="card-header bg-primary text-white">
+            <h3 class="text-center">SignalR Chat </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>Kullanıcı Adı</label>
+                    <input id="UserName" class="form-control" placeholder="Kullanıcı Adı" />
+                </div>
+                <div class="col-md-6">
+                    <label>Mesaj</label>
+                    <input id="Content" class="form-control" placeholder="Mesaj Yaz..." />
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button id="sendButton" class="btn btn-success">
+                        Gönder
+                    </button>
+                </div>
+            </div>
+            <hr />
+            <div id="messagesList">
+                @foreach (var item in Model)
+                {
+                    <div class="message" id="message-@item.Id">
+                        <div class="message-header">
+                            <span>
+                                @item.UserName
+                            </span>
+                            <small>
+                                @item.CreatedAt.ToString("HH:mm")
+                            </small>
+                        </div>
+                        <div class="mt-2">
+                            @item.Content
+                        </div>
+                        <div class="message-footer">
+                            <button class="btn btn-warning btn-sm">Düzenle</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteMessage(@item.Id)">Sil</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/chatHub")
+        .build();
+
+        connection.start()
+        .then(() => console.log("SignalR Bağlandı"))
+        .catch(err => console.log(err));
+
+        connection.on("ReceiveMessage", (user, message) => {
+
+        let div = document.createElement("div");
+
+        div.className = "message";
+
+        let saat = new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+        });
+
+        div.innerHTML = `
+
+        <div class="message-header">
+
+        <span>${user}</span>
+
+        <small>${saat}</small>
+
+        </div>
+
+        <div class="mt-2">
+
+        ${message}
+
+        </div>
+
+        <div class="message-footer">
+
+        <button class="btn btn-warning btn-sm">
+        Düzenle
+        </button>
+
+        <button class="btn btn-danger btn-sm">
+        Sil
+        </button>
+
+        </div>
+
+        `;
+
+        document.getElementById("messagesList").appendChild(div);
+
+        document.getElementById("messagesList").scrollTop =
+        document.getElementById("messagesList").scrollHeight;
+
+        });
+
+        document.getElementById("sendButton").addEventListener("click", () => {
+
+        const user = document.getElementById("UserName").value;
+
+        const message = document.getElementById("Content").value;
+
+        if (user == "" || message == "")
+        return;
+
+        connection.invoke("SendMessage", user, message);
+
+        document.getElementById("Content").value = "";
+
+        });
+
+        function deleteMessage(id) {
+
+        connection.invoke("DeleteMessage", id)
+        .catch(err => console.log(err));
+
+        }
+
+        connection.on("MessageDeleted", function (id) {
+
+        document.getElementById("message-" + id).remove();
+
+        });
+
+    </script>
+}

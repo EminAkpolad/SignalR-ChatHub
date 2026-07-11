@@ -1,0 +1,63 @@
+﻿@* @model MesjUygulamasi.Models.Message
+
+@{
+    ViewData["Title"] = "Mesajlaşma";
+}
+
+<div class="container mt-4">
+
+    <h2>SignalR Chat</h2>
+
+    <form asp-controller="Message" asp-action="AddAsync" method="post">
+
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label"></label>
+            <input asp-for="UserName" class="form-control" id="UserName" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label"></label>
+            <input asp-for="Content" class="form-control" id="Content" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Gönder
+        </button>
+
+    </form>
+
+    <hr />
+
+    <ul id="messagesList" class="list-group mt-3">
+    </ul>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+    <script>
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .build();
+
+        connection.start()
+            .then(() => console.log("SignalR Bağlandı"))
+            .catch(err => console.error(err));
+
+        connection.on("ReceiveMessage", function (userName, message) {
+
+            let li = document.createElement("li");
+            li.className = "list-group-item";
+
+            li.innerHTML = "<b>" + userName + "</b> : " + message;
+
+            document.getElementById("messagesList").appendChild(li);
+
+        });
+
+    </script>
+
+} *@
