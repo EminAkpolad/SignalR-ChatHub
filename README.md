@@ -5,7 +5,6 @@ ASP.NET Core MVC + SignalR + Entity Framework Core kullanılarak yaptığım rea
 ## Özellikler
 
 - Gerçek zamanlı mesajlaşma (SignalR)
-- Katmanlı Mimari
 - Generic Repository
 - Unit Of Work
 - Entity Framework Core
